@@ -2,8 +2,10 @@ package ma.cabinetmedical.auth;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.cabinetmedical.audit.AuditLogRepository;
 import ma.cabinetmedical.cabinet.Cabinet;
 import ma.cabinetmedical.cabinet.CabinetRepository;
+import ma.cabinetmedical.patient.PatientRepository;
 import ma.cabinetmedical.user.Role;
 import ma.cabinetmedical.user.User;
 import ma.cabinetmedical.user.UserRepository;
@@ -31,6 +33,8 @@ class AuthControllerIntegrationTest {
     @Autowired ObjectMapper objectMapper;
     @Autowired UserRepository userRepository;
     @Autowired CabinetRepository cabinetRepository;
+    @Autowired PatientRepository patientRepository;
+    @Autowired AuditLogRepository auditLogRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     private User admin;
@@ -38,6 +42,8 @@ class AuthControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        auditLogRepository.deleteAll();
+        patientRepository.deleteAll();
         userRepository.deleteAll();
         cabinetRepository.deleteAll();
         cabinet = cabinetRepository.save(new Cabinet("Cabinet Test"));

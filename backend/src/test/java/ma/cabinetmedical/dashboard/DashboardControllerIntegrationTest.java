@@ -2,6 +2,7 @@ package ma.cabinetmedical.dashboard;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.cabinetmedical.audit.AuditLogRepository;
 import ma.cabinetmedical.cabinet.Cabinet;
 import ma.cabinetmedical.cabinet.CabinetRepository;
 import ma.cabinetmedical.patient.Patient;
@@ -33,6 +34,7 @@ class DashboardControllerIntegrationTest {
     @Autowired UserRepository userRepository;
     @Autowired CabinetRepository cabinetRepository;
     @Autowired PatientRepository patientRepository;
+    @Autowired AuditLogRepository auditLogRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     private User admin;
@@ -41,6 +43,7 @@ class DashboardControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        auditLogRepository.deleteAll();
         patientRepository.deleteAll();
         userRepository.deleteAll();
         cabinetRepository.deleteAll();

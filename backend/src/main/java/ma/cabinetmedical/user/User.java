@@ -82,4 +82,13 @@ public class User {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setActive(boolean active) { this.active = active; this.updatedAt = Instant.now(); }
+
+    public void updateProfile(Cabinet cabinet, String firstName, String lastName, String email, Role role) {
+        this.cabinet = cabinet;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = normalizeEmail(email);
+        this.role = role;
+        this.updatedAt = Instant.now();
+    }
 }
