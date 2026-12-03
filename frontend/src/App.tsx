@@ -4,12 +4,15 @@ import type { AuthUser } from './auth';
 import AdminLayout from './admin/AdminLayout';
 import DashboardPage from './admin/DashboardPage';
 import CabinetPage from './admin/CabinetPage';
+import UsersPage from './admin/UsersPage';
 import LoginPage from './LoginPage';
 
-type AdminPage = 'dashboard' | 'cabinets';
+type AdminPage = 'dashboard' | 'cabinets' | 'users';
 
 function pageFromHash(): AdminPage {
-  return window.location.hash === '#cabinets' ? 'cabinets' : 'dashboard';
+  if (window.location.hash === '#cabinets') return 'cabinets';
+  if (window.location.hash === '#users') return 'users';
+  return 'dashboard';
 }
 
 export default function App() {
@@ -54,7 +57,9 @@ export default function App() {
     >
       {page === 'cabinets'
         ? <CabinetPage />
-        : <DashboardPage user={user} />}
+        : page === 'users'
+          ? <UsersPage currentActorId={user.id} />
+          : <DashboardPage user={user} />}
     </AdminLayout>
   );
 }

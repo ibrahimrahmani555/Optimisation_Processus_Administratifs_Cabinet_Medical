@@ -5,8 +5,8 @@ import logo from '../public/logo.png';
 
 interface AdminLayoutProps {
   user: AuthUser;
-  activePage: 'dashboard' | 'cabinets';
-  onNavigate: (page: 'dashboard' | 'cabinets') => void;
+  activePage: 'dashboard' | 'cabinets' | 'users';
+  onNavigate: (page: 'dashboard' | 'cabinets' | 'users') => void;
   onLogout: () => void;
   children: ReactNode;
 }
@@ -34,7 +34,7 @@ export default function AdminLayout({ user, activePage, onNavigate, onLogout, ch
           <a href="#overview"><LayoutDashboard size={16} />Vue d’ensemble</a>
           <p>Administration</p>
           <a className={activePage === 'cabinets' ? 'active' : ''} href="#cabinets" onClick={(event) => { event.preventDefault(); onNavigate('cabinets'); }}><Building2 size={16} />Cabinets</a>
-          <a href="#users"><Users size={16} />Utilisateurs</a>
+          <a className={activePage === 'users' ? 'active' : ''} href="#users" onClick={(event) => { event.preventDefault(); onNavigate('users'); }}><Users size={16} />Utilisateurs</a>
           <a href="#audit"><FileClock size={16} />Journal d'audit</a>
           <a href="#settings"><Settings size={16} />Paramètres</a>
         </nav>
