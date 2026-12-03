@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCabinets } from './cabinetApi';
-import { createUser, getUsers, updateUser } from './userApi';
+import { createUser, getUser, getUsers, updateUser, updateUserStatus } from './userApi';
 import type { UserListParams } from './userTypes';
 
 export const usersQueryKey = ['admin', 'users'] as const;
 export const userStatisticsQueryKey = [...usersQueryKey, 'statistics'] as const;
+export const userDetailQueryKey = [...usersQueryKey, 'detail'] as const;
 export const userCabinetsQueryKey = ['admin', 'users', 'cabinet-options'] as const;
 export const allUserCabinetsQueryKey = ['admin', 'users', 'all-cabinet-options'] as const;
 const CABINET_PAGE_SIZE = 100;
@@ -16,16 +17,28 @@ export function useUsers(params: UserListParams) {
   });
 }
 
+export function useUserDetail(id: string | null) {
+  return useQuery({
+    queryKey: [...userDetailQueryKey, id],
+    queryFn: () => {
+      if (!id) throw new Error('Un identifiant utilisateur est requis.');
+      return getUser(id);
+    },
+    enabled: Boolean(id),
+  });
+}
+
 export function useUserStatistics() {
   return useQuery({
     queryKey: userStatisticsQueryKey,
     queryFn: async () => {
       const countParams = { page: 0, size: 1 };
-      const [active, inactive, doctors, secretaries] = await Promise.all([
+      const [active, inactive, doctors, secretaries, activeAdmins] = await Promise.all([
         getUsers({ ...countParams, status: 'ACTIVE' }),
         getUsers({ ...countParams, status: 'INACTIVE' }),
         getUsers({ ...countParams, role: 'MEDECIN' }),
         getUsers({ ...countParams, role: 'SECRETAIRE' }),
+        getUsers({ ...countParams, role: 'ADMIN', status: 'ACTIVE' }),
       ]);
 
       return {
@@ -34,6 +47,7 @@ export function useUserStatistics() {
         secretaries: secretaries.totalElements,
         active: active.totalElements,
         inactive: inactive.totalElements,
+        activeAdmins: activeAdmins.totalElements,
       };
     },
   });
@@ -84,6 +98,10 @@ export function useUserMutations() {
     update: useMutation({
       mutationFn: ({ id, request }: { id: string; request: Parameters<typeof updateUser>[1] }) =>
         updateUser(id, request),
+      onSuccess: invalidateRelatedQueries,
+    }),
+    status: useMutation({
+      mutationFn: ({ id, active }: { id: string; active: boolean }) => updateUserStatus(id, { active }),
       onSuccess: invalidateRelatedQueries,
     }),
   };
