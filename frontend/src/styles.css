@@ -579,6 +579,9 @@ main { padding: 24px 28px 42px; }
 .user-actions { display: flex; gap: 5px; }
 .user-actions button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #69758a; }
 .user-actions button:hover { border-color: #cfd3f6; color: var(--primary); background: var(--primary-soft); }
+.user-actions button.danger:hover { border-color: #f3b4be; color: var(--danger); background: #fff3f4; }
+.user-actions button.success:hover { border-color: #9cdbbc; color: var(--green); background: #effbf5; }
+.user-action-note { display: grid; place-items: center; width: 30px; height: 30px; color: var(--muted); font-size: 13px; cursor: help; }
 .users-success { margin-bottom: 14px; padding: 10px 12px; border: 1px solid #9cdbbc; border-radius: var(--radius-sm); background: #effbf5; color: #16794c; font-size: 12px; }
 .user-form-modal { width: min(620px, 100%); }
 .user-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
@@ -591,6 +594,9 @@ main { padding: 24px 28px 42px; }
 .user-field-hint { color: var(--muted); }
 .user-form-error { margin: 14px 0 0; }
 .user-form-modal .modal-actions { margin-top: 20px; }
+.user-detail-modal { width: min(600px, 100%); }
+.user-detail-list { margin-top: 4px; }
+.user-detail-list dd { line-height: 1.5; }
 
 @media (max-width: 560px) {
   .user-form-grid { grid-template-columns: 1fr; }

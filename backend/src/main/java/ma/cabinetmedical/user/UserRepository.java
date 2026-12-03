@@ -50,10 +50,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             join fetch u.cabinet
             where (
                 :search is null
-                or trim(:search) = ''
-                or lower(u.firstName) like lower(concat('%', trim(:search), '%'))
-                or lower(u.lastName) like lower(concat('%', trim(:search), '%'))
-                or lower(u.email) like lower(concat('%', trim(:search), '%'))
+                or lower(u.firstName) like lower(concat('%', cast(:search as string), '%'))
+                or lower(u.lastName) like lower(concat('%', cast(:search as string), '%'))
+                or lower(u.email) like lower(concat('%', cast(:search as string), '%'))
             )
             and (:role is null or u.role = :role)
             and (:cabinetId is null or u.cabinet.id = :cabinetId)
@@ -64,10 +63,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
                     from User u
                     where (
                         :search is null
-                        or trim(:search) = ''
-                        or lower(u.firstName) like lower(concat('%', trim(:search), '%'))
-                        or lower(u.lastName) like lower(concat('%', trim(:search), '%'))
-                        or lower(u.email) like lower(concat('%', trim(:search), '%'))
+                        or lower(u.firstName) like lower(concat('%', cast(:search as string), '%'))
+                        or lower(u.lastName) like lower(concat('%', cast(:search as string), '%'))
+                        or lower(u.email) like lower(concat('%', cast(:search as string), '%'))
                     )
                     and (:role is null or u.role = :role)
                     and (:cabinetId is null or u.cabinet.id = :cabinetId)

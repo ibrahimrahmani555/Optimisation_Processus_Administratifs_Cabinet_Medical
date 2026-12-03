@@ -1,10 +1,60 @@
 import { useState, type FormEvent } from 'react';
-import { Pencil, Plus, RotateCcw, Search, Users, X } from 'lucide-react';
+import { Eye, Pencil, Plus, Power, RotateCcw, Search, Users, X } from 'lucide-react';
 import type { ManagedUser, UserListParams, UserStatusFilter } from './userTypes';
-import { useUserCabinets, useUserStatistics, useUsers } from './userHooks';
+import { useAllUserCabinets, useUserMutations, useUserStatistics, useUsers } from './userHooks';
 import UserFormModal from './UserFormModal';
+import UserDetailsModal from './UserDetailsModal';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+interface UserStatusModalProps {
+  user: ManagedUser;
+  pending: boolean;
+  error: string | null;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+function UserStatusModal({ user, pending, error, onClose, onConfirm }: UserStatusModalProps) {
+  const activating = !user.active;
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => event.target === event.currentTarget && !pending && onClose()}
+    >
+      <section className="cabinet-modal cabinet-confirm" role="dialog" aria-modal="true" aria-labelledby="user-status-title">
+        <div className="modal-heading">
+          <div>
+            <p>Confirmation</p>
+            <h2 id="user-status-title">{activating ? 'Activer le compte' : 'Désactiver le compte'}</h2>
+          </div>
+          <button type="button" className="modal-close" onClick={onClose} disabled={pending} aria-label="Fermer">
+            <X size={17} />
+          </button>
+        </div>
+        <p>
+          {activating
+            ? `Confirmez l’activation du compte de ${user.firstName} ${user.lastName}.`
+            : `Confirmez la désactivation du compte de ${user.firstName} ${user.lastName}. Cette personne ne pourra plus accéder à l’application; ses données seront conservées.`}
+        </p>
+        {error && <div className="alert-error" role="alert"><span>!</span>{error}</div>}
+        <div className="modal-actions">
+          <button type="button" className="secondary" onClick={onClose} disabled={pending}>Annuler</button>
+          <button
+            type="button"
+            className={activating ? 'primary' : 'danger-button'}
+            onClick={onConfirm}
+            disabled={pending}
+          >
+            {pending ? 'Modification...' : activating ? 'Activer' : 'Désactiver'}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(value));
@@ -23,9 +73,7 @@ function roleLabel(role: string) {
   }
 }
 
-function StatisticsCards() {
-  const statistics = useUserStatistics();
-
+function StatisticsCards({ statistics }: { statistics: ReturnType<typeof useUserStatistics> }) {
   if (statistics.isError) {
     return (
       <div className="alert-error" role="alert">
@@ -76,9 +124,17 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
   });
   const [searchInput, setSearchInput] = useState('');
   const [formUser, setFormUser] = useState<ManagedUser | null | undefined>(undefined);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
+  const [statusUser, setStatusUser] = useState<ManagedUser | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
   const users = useUsers(params);
-  const cabinets = useUserCabinets();
+  const cabinets = useAllUserCabinets();
+  const statistics = useUserStatistics();
+  const userMutations = useUserMutations();
+  const statusPending = userMutations.status.isPending;
+  const statusError = userMutations.status.error instanceof Error
+    ? userMutations.status.error.message
+    : userMutations.status.error ? 'Impossible de modifier le statut du compte.' : null;
 
   const updateFilters = (updates: Partial<UserListParams>) => {
     setParams((current) => ({ ...current, ...updates, page: 0 }));
@@ -92,6 +148,28 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
   const clearSearch = () => {
     setSearchInput('');
     updateFilters({ search: undefined });
+  };
+
+  const openStatusConfirmation = (user: ManagedUser) => {
+    setSuccessMessage('');
+    userMutations.status.reset();
+    setStatusUser(user);
+  };
+
+  const confirmStatusChange = () => {
+    if (!statusUser) return;
+    const active = !statusUser.active;
+    userMutations.status.mutate(
+      { id: statusUser.id, active },
+      {
+        onSuccess: () => {
+          setStatusUser(null);
+          setSuccessMessage(active
+            ? `Le compte de ${statusUser.firstName} ${statusUser.lastName} a été activé.`
+            : `Le compte de ${statusUser.firstName} ${statusUser.lastName} a été désactivé.`);
+        },
+      },
+    );
   };
 
   const hasFilters = Boolean(
@@ -119,7 +197,7 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
       </div>
 
       {successMessage && <div className="alert-success users-success" role="status">{successMessage}</div>}
-      <StatisticsCards />
+      <StatisticsCards statistics={statistics} />
 
       <section className="card users-panel" aria-label="Liste des utilisateurs">
         <div className="users-toolbar">
@@ -161,7 +239,7 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
               disabled={cabinets.isPending || cabinets.isError}
             >
               <option value="">Tous les cabinets</option>
-              {cabinets.data?.content.map((cabinet) => (
+              {cabinets.data?.map((cabinet) => (
                 <option key={cabinet.id} value={cabinet.id}>
                   {cabinet.name}{cabinet.active ? '' : ' (inactif)'}
                 </option>
@@ -226,6 +304,15 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
                 <tbody>
                   {users.data.content.map((user) => {
                     const initials = `${user.firstName[0] || ''}${user.lastName[0] || ''}`.toUpperCase();
+                    const canChangeStatus = user.active
+                      ? user.role !== 'ADMIN'
+                        || (statistics.isSuccess && !statistics.isFetching && statistics.data.activeAdmins > 1)
+                      : user.cabinetActive;
+                    const statusUnavailableReason = user.active && user.role === 'ADMIN'
+                      ? statistics.isSuccess && !statistics.isFetching
+                        ? 'Le dernier administrateur actif ne peut pas être désactivé.'
+                        : 'Action masquée tant que le nombre d’administrateurs actifs est en cours de vérification.'
+                      : 'Un compte ne peut pas être activé dans un cabinet inactif.';
                     return (
                       <tr key={user.id}>
                         <td>
@@ -254,6 +341,17 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
                           <div className="user-actions">
                             <button
                               type="button"
+                              aria-label={`Voir les détails de ${user.firstName} ${user.lastName}`}
+                              title="Détails"
+                              onClick={() => {
+                                setSuccessMessage('');
+                                setDetailUserId(user.id);
+                              }}
+                            >
+                              <Eye size={14} />
+                            </button>
+                            <button
+                              type="button"
                               aria-label={`Modifier ${user.firstName} ${user.lastName}`}
                               title="Modifier"
                               onClick={() => {
@@ -263,6 +361,27 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
                             >
                               <Pencil size={14} />
                             </button>
+                            {user.id !== currentActorId && (
+                              canChangeStatus ? (
+                                <button
+                                  type="button"
+                                  className={user.active ? 'danger' : 'success'}
+                                  aria-label={`${user.active ? 'Désactiver' : 'Activer'} ${user.firstName} ${user.lastName}`}
+                                  title={user.active ? 'Désactiver' : 'Activer'}
+                                  onClick={() => openStatusConfirmation(user)}
+                                >
+                                  <Power size={14} />
+                                </button>
+                              ) : (
+                                <span
+                                  className="user-action-note"
+                                  title={statusUnavailableReason}
+                                  aria-label={statusUnavailableReason}
+                                >
+                                  —
+                                </span>
+                              )
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -337,6 +456,26 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
               : 'Utilisateur modifié avec succès.');
             setFormUser(undefined);
           }}
+        />
+      )}
+      {detailUserId && (
+        <UserDetailsModal
+          userId={detailUserId}
+          onClose={() => setDetailUserId(null)}
+        />
+      )}
+      {statusUser && (
+        <UserStatusModal
+          user={statusUser}
+          pending={statusPending}
+          error={statusError}
+          onClose={() => {
+            if (!statusPending) {
+              userMutations.status.reset();
+              setStatusUser(null);
+            }
+          }}
+          onConfirm={confirmStatusChange}
         />
       )}
     </main>
