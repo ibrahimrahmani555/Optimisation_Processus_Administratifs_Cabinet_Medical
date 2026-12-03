@@ -533,7 +533,7 @@ main { padding: 24px 28px 42px; }
 .users-refresh:disabled { opacity: .5; cursor: progress; }
 .users-inline-error { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #b42318; font-size: 11px; }
 .users-table-wrap { overflow-x: auto; }
-.users-table { width: 100%; min-width: 900px; border-collapse: collapse; }
+.users-table { width: 100%; min-width: 1000px; border-collapse: collapse; }
 .users-table th { padding: 12px 14px; border-bottom: 1px solid var(--border); background: #fafbfc; color: var(--muted); font-size: 10px; text-align: left; }
 .users-table td { height: 58px; padding: 10px 14px; border-bottom: 1px solid var(--border); color: #59657a; font-size: 11px; }
 .users-table tbody tr:last-child td { border-bottom: 0; }
@@ -575,4 +575,24 @@ main { padding: 24px 28px 42px; }
   .users-pagination-controls { width: 100%; justify-content: space-between; gap: 5px; }
   .users-pagination-controls label span { display: none; }
   .users-pagination-controls .secondary { padding: 8px; }
+}
+.user-actions { display: flex; gap: 5px; }
+.user-actions button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #69758a; }
+.user-actions button:hover { border-color: #cfd3f6; color: var(--primary); background: var(--primary-soft); }
+.users-success { margin-bottom: 14px; padding: 10px 12px; border: 1px solid #9cdbbc; border-radius: var(--radius-sm); background: #effbf5; color: #16794c; font-size: 12px; }
+.user-form-modal { width: min(620px, 100%); }
+.user-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.user-form-wide { grid-column: 1 / -1; }
+.user-form-modal .cabinet-field input, .user-form-modal .cabinet-field select { box-sizing: border-box; width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--radius); outline: 0; background: #fff; color: var(--text); font: inherit; font-size: 12px; }
+.user-form-modal .cabinet-field input:focus, .user-form-modal .cabinet-field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(52,60,172,.12); }
+.user-form-modal .cabinet-field input:disabled, .user-form-modal .cabinet-field select:disabled { background: #f3f4f6; color: var(--muted); cursor: not-allowed; }
+.user-field-error, .user-field-hint { display: block; margin-top: 5px; font-size: 10px; line-height: 1.4; }
+.user-field-error { color: #b42318; }
+.user-field-hint { color: var(--muted); }
+.user-form-error { margin: 14px 0 0; }
+.user-form-modal .modal-actions { margin-top: 20px; }
+
+@media (max-width: 560px) {
+  .user-form-grid { grid-template-columns: 1fr; }
+  .user-form-wide { grid-column: auto; }
 }

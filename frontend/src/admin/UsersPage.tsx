@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, RotateCcw, Search, Users, X } from 'lucide-react';
-import type { UserListParams, UserStatusFilter } from './userTypes';
+import { Pencil, Plus, RotateCcw, Search, Users, X } from 'lucide-react';
+import type { ManagedUser, UserListParams, UserStatusFilter } from './userTypes';
 import { useUserCabinets, useUserStatistics, useUsers } from './userHooks';
+import UserFormModal from './UserFormModal';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -66,7 +67,7 @@ function StatisticsCards() {
   );
 }
 
-export default function UsersPage() {
+export default function UsersPage({ currentActorId }: { currentActorId: string }) {
   const [params, setParams] = useState<UserListParams>({
     page: 0,
     size: 10,
@@ -74,6 +75,8 @@ export default function UsersPage() {
     sort: 'createdAt,desc',
   });
   const [searchInput, setSearchInput] = useState('');
+  const [formUser, setFormUser] = useState<ManagedUser | null | undefined>(undefined);
+  const [successMessage, setSuccessMessage] = useState('');
   const users = useUsers(params);
   const cabinets = useUserCabinets();
 
@@ -106,13 +109,16 @@ export default function UsersPage() {
         <button
           type="button"
           className="primary users-add-button"
-          disabled
-          title="La création de comptes sera disponible dans une prochaine étape."
+          onClick={() => {
+            setSuccessMessage('');
+            setFormUser(null);
+          }}
         >
           <Plus size={15} />Ajouter un utilisateur
         </button>
       </div>
 
+      {successMessage && <div className="alert-success users-success" role="status">{successMessage}</div>}
       <StatisticsCards />
 
       <section className="card users-panel" aria-label="Liste des utilisateurs">
@@ -214,6 +220,7 @@ export default function UsersPage() {
                     <th>Cabinet</th>
                     <th>Statut</th>
                     <th>Date de création</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -243,12 +250,27 @@ export default function UsersPage() {
                           </span>
                         </td>
                         <td>{formatDate(user.createdAt)}</td>
+                        <td>
+                          <div className="user-actions">
+                            <button
+                              type="button"
+                              aria-label={`Modifier ${user.firstName} ${user.lastName}`}
+                              title="Modifier"
+                              onClick={() => {
+                                setSuccessMessage('');
+                                setFormUser(user);
+                              }}
+                            >
+                              <Pencil size={14} />
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     );
                   })}
                   {users.data.content.length === 0 && (
                     <tr>
-                      <td colSpan={6}>
+                      <td colSpan={7}>
                         <div className="users-empty">
                           {hasFilters
                             ? 'Aucun utilisateur ne correspond aux critères sélectionnés.'
@@ -303,6 +325,20 @@ export default function UsersPage() {
           </>
         )}
       </section>
+
+      {formUser !== undefined && (
+        <UserFormModal
+          user={formUser}
+          currentActorId={currentActorId}
+          onClose={() => setFormUser(undefined)}
+          onSaved={(action) => {
+            setSuccessMessage(action === 'created'
+              ? 'Utilisateur créé avec succès.'
+              : 'Utilisateur modifié avec succès.');
+            setFormUser(undefined);
+          }}
+        />
+      )}
     </main>
   );
 }

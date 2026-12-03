@@ -58,7 +58,7 @@ export default function App() {
       {page === 'cabinets'
         ? <CabinetPage />
         : page === 'users'
-          ? <UsersPage />
+          ? <UsersPage currentActorId={user.id} />
           : <DashboardPage user={user} />}
     </AdminLayout>
   );
