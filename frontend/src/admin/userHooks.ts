@@ -6,7 +6,6 @@ import type { UserListParams } from './userTypes';
 export const usersQueryKey = ['admin', 'users'] as const;
 export const userStatisticsQueryKey = [...usersQueryKey, 'statistics'] as const;
 export const userDetailQueryKey = [...usersQueryKey, 'detail'] as const;
-export const userCabinetsQueryKey = ['admin', 'users', 'cabinet-options'] as const;
 export const allUserCabinetsQueryKey = ['admin', 'users', 'all-cabinet-options'] as const;
 const CABINET_PAGE_SIZE = 100;
 
@@ -50,20 +49,6 @@ export function useUserStatistics() {
         activeAdmins: activeAdmins.totalElements,
       };
     },
-  });
-}
-
-export function useUserCabinets() {
-  return useQuery({
-    queryKey: userCabinetsQueryKey,
-    queryFn: () => getCabinets({
-      page: 0,
-      size: CABINET_PAGE_SIZE,
-      search: '',
-      status: 'ALL',
-      sort: 'name,asc',
-    }),
-    staleTime: 60_000,
   });
 }
 

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, Pencil, Plus, Power, RotateCcw, Search, Users, X } from 'lucide-react';
 import type { ManagedUser, UserListParams, UserStatusFilter } from './userTypes';
-import { useUserCabinets, useUserMutations, useUserStatistics, useUsers } from './userHooks';
+import { useAllUserCabinets, useUserMutations, useUserStatistics, useUsers } from './userHooks';
 import UserFormModal from './UserFormModal';
 import UserDetailsModal from './UserDetailsModal';
 
@@ -128,7 +128,7 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
   const [statusUser, setStatusUser] = useState<ManagedUser | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
   const users = useUsers(params);
-  const cabinets = useUserCabinets();
+  const cabinets = useAllUserCabinets();
   const statistics = useUserStatistics();
   const userMutations = useUserMutations();
   const statusPending = userMutations.status.isPending;
@@ -239,7 +239,7 @@ export default function UsersPage({ currentActorId }: { currentActorId: string }
               disabled={cabinets.isPending || cabinets.isError}
             >
               <option value="">Tous les cabinets</option>
-              {cabinets.data?.content.map((cabinet) => (
+              {cabinets.data?.map((cabinet) => (
                 <option key={cabinet.id} value={cabinet.id}>
                   {cabinet.name}{cabinet.active ? '' : ' (inactif)'}
                 </option>
